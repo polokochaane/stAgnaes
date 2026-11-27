@@ -1,5 +1,8 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
+const fs = require("fs");
+const multer = require("multer");
 require("dotenv").config();
 
 const pool = require("./db");
@@ -13,6 +16,56 @@ const {
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// Ensure books asset directory exists (adjust if your bookStager uses a different folder)
+const booksAssetDir = path.join(__dirname, "assets", "books");
+if (!fs.existsSync(booksAssetDir)) {
+  fs.mkdirSync(booksAssetDir, { recursive: true });
+}
+
+const bookStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, booksAssetDir);
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const safeBase = path
+      .basename(file.originalname, ext)
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .slice(0, 60);
+    cb(null, `${Date.now()}-${safeBase}${ext}`);
+  }
+});
+
+const uploadBook = multer({
+  storage: bookStorage,
+  limits: { fileSize: 25 * 1024 * 1024 }, // 25 MB
+  fileFilter: (req, file, cb) => {
+    const allowedExts = [".pdf", ".epub"];
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!allowedExts.includes(ext)) {
+      return cb(new Error("Only .pdf and .epub files are supported."));
+    }
+    cb(null, true);
+  }
+});
+
+function handleOptionalBookUpload(req, res, next) {
+  const contentType = req.headers["content-type"] || "";
+  if (!contentType.includes("multipart/form-data")) {
+    return next();
+  }
+  uploadBook.single("book_file")(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ error: err.message || "Book file upload failed." });
+    }
+    next();
+  });
+}
+
+function isBookCategory(category) {
+  return ["books", "book", "textbook"].includes(String(category || "").trim().toLowerCase());
+}
 
 function formatTimestamp() {
   const now = new Date();
@@ -142,10 +195,13 @@ app.get("/api/resources", async (req, res) => {
   }
 });
 
-app.post("/api/resources", async (req, res) => {
+app.post("/api/resources", handleOptionalBookUpload, async (req, res) => {
   try {
     const actorRole = String(req.body.actorRole || "").toUpperCase();
     if (actorRole !== "STAFF") {
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
       return res.status(403).json({ error: "Only Librarian or Teacher can add resources." });
     }
 
@@ -155,16 +211,30 @@ app.post("/api/resources", async (req, res) => {
     const availableStock = Number(req.body.availableStock);
     const conditionStatus = String(req.body.conditionStatus || "Good").trim();
     const notes = String(req.body.notes || "").trim();
-    const assetFilename = req.body.assetFilename ? String(req.body.assetFilename).trim() : null;
+    const assetFilename = req.file
+      ? req.file.filename
+      : (req.body.assetFilename ? String(req.body.assetFilename).trim() : null);
 
     if (!name || !category) {
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
       return res.status(400).json({ error: "Name and category are required." });
     }
     if (!Number.isInteger(totalStock) || !Number.isInteger(availableStock) || totalStock < 0 || availableStock < 0) {
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
       return res.status(400).json({ error: "Stock numbers must be 0 or greater." });
     }
     if (availableStock > totalStock) {
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
       return res.status(400).json({ error: "Available stock cannot exceed total stock." });
+    }
+    if (isBookCategory(category) && !assetFilename) {
+      return res.status(400).json({ error: "Please select a book file (.pdf or .epub) from your computer." });
     }
 
     const [result] = await pool.query(
@@ -173,8 +243,16 @@ app.post("/api/resources", async (req, res) => {
       [name, category, totalStock, availableStock, conditionStatus, assetFilename, notes]
     );
 
-    return res.status(201).json({ id: result.insertId });
+    return res.status(201).json({
+      id: result.insertId,
+      assetFilename
+    });
   } catch (err) {
+    if (req.file && fs.existsSync(req.file.path)) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (_) {}
+    }
     return res.status(500).json({ error: err.message });
   }
 });
@@ -270,7 +348,7 @@ app.post("/api/resources/:id/borrow", async (req, res) => {
     );
 
     let stagedKey = null;
-    if (String(resource.category).toLowerCase() === "textbook") {
+    if (isBookCategory(resource.category)) {
       stagedKey = stageBookForBorrow(resource, userNumber, logRes.insertId);
       if (stagedKey) {
         await conn.query("UPDATE borrow_logs SET staged_file_key = ? WHERE log_id = ?", [stagedKey, logRes.insertId]);
@@ -359,8 +437,8 @@ app.get("/api/books/:id/stream", async (req, res) => {
       return res.status(404).json({ error: "Book not found." });
     }
     const resource = resRows[0];
-    if (String(resource.category).toLowerCase() !== "textbook") {
-      return res.status(400).json({ error: "Only Textbook resources can be opened in the reader." });
+    if (!isBookCategory(resource.category)) {
+      return res.status(400).json({ error: "Only Book / Textbook resources can be opened in the reader." });
     }
 
     const [logs] = await pool.query(
@@ -396,7 +474,7 @@ app.get("/api/books/:id/stream", async (req, res) => {
     }
 
     res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", "inline; filename=\"view-only-book.pdf\"");
+    res.setHeader("Content-Disposition", 'inline; filename="view-only-book.pdf"');
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     return res.sendFile(stagedPath);
