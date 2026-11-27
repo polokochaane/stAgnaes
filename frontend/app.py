@@ -193,25 +193,52 @@ def add_resource():
     if not user:
         return redirect(url_for("index"))
 
+    category = request.form.get("category", "Textbook").strip()
+    form_payload = {
+        "actorRole": user["role"],
+        "name": request.form.get("name", "").strip(),
+        "category": category,
+        "totalStock": str(int(request.form.get("totalStock", "1") or 1)),
+        "availableStock": str(int(request.form.get("availableStock", "1") or 1)),
+        "conditionStatus": request.form.get("conditionStatus", "Good").strip(),
+        "notes": request.form.get("notes", "").strip(),
+    }
+
+    files = None
+    uploaded_file = request.files.get("book_file")
+    if uploaded_file and uploaded_file.filename:
+        files = {
+            "book_file": (
+                uploaded_file.filename,
+                uploaded_file.stream,
+                uploaded_file.mimetype or "application/octet-stream",
+            )
+        }
+
     try:
-        resp = requests.post(
-            f"{NODE_API_URL}/api/resources",
-            json={
-                "actorRole": user["role"],
-                "name": request.form.get("name", ""),
-                "category": request.form.get("category", "Textbook"),
-                "totalStock": int(request.form.get("totalStock", "1")),
-                "availableStock": int(request.form.get("availableStock", "1")),
-                "conditionStatus": request.form.get("conditionStatus", "Good"),
-                "notes": request.form.get("notes", ""),
-            },
-            timeout=10,
-        )
-        data = resp.json()
+        if files:
+            resp = requests.post(
+                f"{NODE_API_URL}/api/resources",
+                data=form_payload,
+                files=files,
+                timeout=30,
+            )
+        else:
+            resp = requests.post(
+                f"{NODE_API_URL}/api/resources",
+                json={
+                    **form_payload,
+                    "totalStock": int(form_payload["totalStock"]),
+                    "availableStock": int(form_payload["availableStock"]),
+                },
+                timeout=15,
+            )
+
+        data = resp.json() if resp.headers.get("Content-Type", "").startswith("application/json") else {}
         if not resp.ok:
             flash(data.get("error", "Failed to add resource."), "error")
         else:
-            flash("Resource added to MySQL inventory.", "success")
+            flash("Resource added to database inventory.", "success")
     except Exception as exc:
         flash(f"Error adding resource: {exc}", "error")
     return redirect(url_for("index", tab="inventory"))
@@ -368,14 +395,18 @@ def stream_book_pdf(resource_id: int):
         timeout=15,
     )
     if not resp.ok:
-        return Response(resp.content, status=resp.status_code, content_type=resp.headers.get("Content-Type", "application/json"))
+        return Response(
+            resp.content,
+            status=resp.status_code,
+            content_type=resp.headers.get("Content-Type", "application/json"),
+        )
 
     return Response(
         resp.iter_content(chunk_size=8192),
         status=200,
         content_type="application/pdf",
         headers={
-            "Content-Disposition": "inline; filename=\"view-only-book.pdf\"",
+            "Content-Disposition": 'inline; filename="view-only-book.pdf"',
             "X-Content-Type-Options": "nosniff",
             "Cache-Control": "no-store, no-cache, must-revalidate, private",
         },

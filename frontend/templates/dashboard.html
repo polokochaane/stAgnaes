@@ -54,14 +54,26 @@
   {% if is_staff %}
   <div class="card">
     <h3>{{ 'Kenya Sesebelisoa se Secha' if lang == 'st' else 'Add New Resource' }}</h3>
-    <form method="post" action="{{ url_for('add_resource') }}">
+    <form id="addResourceForm" method="post" action="{{ url_for('add_resource') }}" enctype="multipart/form-data">
       <div class="form-group">
         <label>{{ 'Lebitso la Sesebelisoa' if lang == 'st' else 'Resource Name' }}</label>
         <input type="text" name="name" class="input" required />
       </div>
       <div class="form-group">
-        <label>{{ 'Mofuta' if lang == 'st' else 'Category' }}</label>
-        <input type="text" name="category" class="input" value="Textbook" required />
+        <label for="resourceCategory">{{ 'Mofuta' if lang == 'st' else 'Category' }}</label>
+        <select id="resourceCategory" name="category" class="input" required>
+          <option value="Books" selected>{{ 'Libuka (Books)' if lang == 'st' else 'Books' }}</option>
+          <option value="Textbook">{{ 'Buka ea Thuto (Textbook)' if lang == 'st' else 'Textbook' }}</option>
+          <option value="Notes">{{ 'Lintlha (Notes)' if lang == 'st' else 'Notes' }}</option>
+          <option value="Past Papers">{{ 'Lipampiri tsa Khale (Past Papers)' if lang == 'st' else 'Past Papers' }}</option>
+          <option value="Equipment">{{ 'Lisebelisoa (Equipment)' if lang == 'st' else 'Equipment' }}</option>
+        </select>
+      </div>
+      <div class="form-group" id="bookFileGroup">
+        <label for="bookFileInput">
+          {{ 'Khetha Faele ea Buka (PDF / EPUB) ho tsoa Khomphuteng' if lang == 'st' else 'Select Book File from Computer (PDF / EPUB)' }}
+        </label>
+        <input type="file" id="bookFileInput" name="book_file" class="input" accept=".pdf,.epub" />
       </div>
       <div class="form-group">
         <label>{{ 'Kakaretso' if lang == 'st' else 'Total Stock' }}</label>
@@ -79,16 +91,48 @@
         <label>{{ 'Lintlha / Sebaka' if lang == 'st' else 'Notes / Location' }}</label>
         <input type="text" name="notes" class="input" />
       </div>
-      <button type="submit" class="btn">{{ 'Boloka' if lang == 'st' else 'Save' }}</button>
+      <button type="submit" id="addResourceSubmitBtn" class="btn">
+        {{ 'Boloka' if lang == 'st' else 'Save' }}
+      </button>
     </form>
   </div>
+
+  <script>
+    (function () {
+      const categoryEl = document.getElementById("resourceCategory");
+      const bookFileGroupEl = document.getElementById("bookFileGroup");
+      const bookFileInputEl = document.getElementById("bookFileInput");
+      const submitBtnEl = document.getElementById("addResourceSubmitBtn");
+
+      if (!categoryEl || !bookFileGroupEl || !bookFileInputEl || !submitBtnEl) return;
+
+      const defaultBtnLabel = submitBtnEl.textContent.trim();
+      const uploadBtnLabel = {{ ('"Kenya Buka (Upload File)"' if lang == 'st' else '"Upload Book & Save"') | safe }};
+
+      function syncBookFileField() {
+        const val = (categoryEl.value || "").trim().toLowerCase();
+        const isBookCategory = val === "books" || val === "book" || val === "textbook";
+
+        bookFileGroupEl.style.display = isBookCategory ? "block" : "none";
+        bookFileInputEl.required = isBookCategory;
+        submitBtnEl.textContent = isBookCategory ? uploadBtnLabel : defaultBtnLabel;
+
+        if (!isBookCategory) {
+          bookFileInputEl.value = "";
+        }
+      }
+
+      categoryEl.addEventListener("change", syncBookFileField);
+      syncBookFileField();
+    })();
+  </script>
   {% endif %}
 
   {% if not resources %}
     <div class="card">{{ 'Ha ho lisebelisoa tse lumellanang.' if lang == 'st' else 'No matching resources found.' }}</div>
   {% else %}
     {% for item in resources %}
-      {% set is_book = ((item.category or '')|lower == 'textbook') %}
+      {% set is_book = ((item.category or '')|lower in ['textbook', 'books', 'book']) %}
       <div class="card">
         <h3>{{ item.name }}</h3>
         <p style="margin:4px 0; color:#4b5563;">{{ item.category }} • {{ item.condition_status }}</p>
