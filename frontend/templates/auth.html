@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>{{ 'Kena kapa Theha Ak\'haonte' if lang == 'st' else 'Sign In or Create SDRIMS Account' }}</h2>
+  <p>{{ 'Khetha karolo ea hau \'me u kenye lebitso le nomoro ea moithuti kapa mosebeletsi.' if lang == 'st' else 'Select your role and enter your full name and student or staff number.' }}</p>
+
+  <form method="post" action="{{ url_for('auth_action') }}">
+    <div class="form-group">
+      <label>{{ 'Mokhoa' if lang == 'st' else 'Action' }}</label>
+      <select name="mode" class="select">
+        <option value="login">{{ 'Kena (Login)' if lang == 'st' else 'Login' }}</option>
+        <option value="register">{{ 'Theha Ak\'haonte' if lang == 'st' else 'Create Account' }}</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>{{ 'Karolo' if lang == 'st' else 'Role' }}</label>
+      <select name="role" class="select">
+        <option value="STUDENT">{{ 'Moithuti (Student)' if lang == 'st' else 'Student' }}</option>
+        <option value="STAFF">{{ 'Molaoli / Tichere' if lang == 'st' else 'Librarian / Teacher' }}</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>{{ 'Lebitso le Felletseng' if lang == 'st' else 'Full Name' }}</label>
+      <input type="text" name="fullName" class="input" placeholder="Thabo Mokoena or Ms. Lerato Phiri" required />
+    </div>
+
+    <div class="form-group">
+      <label>{{ 'Nomoro ea Moithuti kapa Mosebeletsi' if lang == 'st' else 'Student or Staff Number' }}</label>
+      <input type="text" name="userNumber" class="input" placeholder="STU-2026-001 or STF-101" required />
+    </div>
+
+    <div class="form-group">
+      <label>{{ 'Staff PIN (haeba u le Staff, mohl. 1234)' if lang == 'st' else 'Staff PIN (required for Staff, e.g. 1234)' }}</label>
+      <input type="password" name="staffPin" class="input" placeholder="1234" />
+    </div>
+
+    <button type="submit" class="btn">{{ 'Tsoela Pele' if lang == 'st' else 'Continue' }}</button>
+  </form>
+</div>
+
+<div class="card hub-card">
+  <strong>{{ 'Li-ak\'haonte tsa Teko tse Teng Database:' if lang == 'st' else 'Seeded Database Test Accounts:' }}</strong>
+  <p>Student: Thabo Mokoena | STU-2026-001</p>
+  <p>Staff: Ms. Lerato Phiri | STF-101 | PIN: 1234</p>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set body_class = "protected-view" %}
+{% block content %}
+<div class="card">
+  <h2>{{ book_name }}</h2>
+  <p style="font-size:13px; color:#4b5563;">
+    {{ 'Sebali sa Buka se sa Khoasheng — Phihlello ea hlakoloa hang ha e khutlisoa.' if lang == 'st' else 'View-Only Web Book Reader (No Download / Access Revoked on Return).' }}
+  </p>
+
+  {% if not has_active %}
+    <div class="flash flash-error">
+      {{ 'Phihlello e thibetsoe: buka ena ha e a alimoa kapa e khutlisitsoe.' if lang == 'st' else 'Access revoked: you do not have an active borrow record for this book.' }}
+    </div>
+    <a href="{{ url_for('index', tab='inventory') }}" class="btn btn-sm">{{ 'Khutla' if lang == 'st' else 'Back to Inventory' }}</a>
+  {% else %}
+    <iframe src="{{ url_for('stream_book_pdf', resource_id=resource_id) }}#toolbar=0&navpanes=0"
+            class="reader-frame"
+            title="View-Only Textbook Reader"></iframe>
+
+    <div class="row-actions">
+      <form method="post" action="{{ url_for('return_resource', resource_id=resource_id) }}" class="inline-form">
+        <button type="submit" class="btn btn-danger btn-sm">
+          {{ 'Khutlisa & Hlakola Phihlello' if lang == 'st' else 'Return & Revoke Access' }}
+        </button>
+      </form>
+      <a href="{{ url_for('index', tab='inventory') }}" class="btn btn-outline btn-sm">
+        {{ 'Koala Sebali' if lang == 'st' else 'Close Reader' }}
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

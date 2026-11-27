@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{ 'st' if lang == 'st' else 'en' }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ 'St Agnes SDRIMS (Sesotho)' if lang == 'st' else 'St Agnes SDRIMS' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body class="{{ body_class or '' }}">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1>{{ 'St Agnes SDRIMS (Sesotho)' if lang == 'st' else 'St Agnes SDRIMS' }}</h1>
+      {% if user %}
+      <p>{{ user.name }} ({{ user.userNumber }} • {{ 'Molaoli / Tichere' if user.role == 'STAFF' else 'Student' }})</p>
+      {% endif %}
+    </div>
+    <div class="topbar-actions">
+      <form method="post" action="{{ url_for('toggle_lang') }}" class="inline-form">
+        <input type="hidden" name="next" value="{{ request.full_path }}" />
+        <button type="submit" class="btn btn-light btn-sm">
+          {{ 'English' if lang == 'st' else 'Sesotho' }}
+        </button>
+      </form>
+      {% if user %}
+      <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+        <button type="submit" class="btn btn-danger btn-sm">{{ 'Tsoa' if lang == 'st' else 'Sign Out' }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ 'flash-error' if category == 'error' else 'flash-success' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
