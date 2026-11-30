@@ -164,18 +164,35 @@ def auth_action():
     staff_pin = request.form.get("staffPin", "").strip()
 
     endpoint = "/api/auth/register" if mode == "register" else "/api/auth/login"
+    target_url = f"{NODE_API_URL}{endpoint}"
     try:
         resp = requests.post(
-            f"{NODE_API_URL}{endpoint}",
+            target_url,
             json={
                 "fullName": full_name,
                 "userNumber": user_number,
                 "role": role,
                 "staffPin": staff_pin,
             },
-            timeout=10,
+            timeout=60,
         )
-        data = resp.json()
+        raw_text = (resp.text or "").strip()
+        if not raw_text:
+            flash(
+                f"Backend ({target_url}) returned an empty response with HTTP {resp.status_code}.",
+                "error",
+            )
+            return redirect(url_for("index"))
+
+        try:
+            data = resp.json()
+        except ValueError:
+            flash(
+                f"Backend ({target_url}) returned non-JSON (HTTP {resp.status_code}): {raw_text[:180]}",
+                "error",
+            )
+            return redirect(url_for("index"))
+
         if not resp.ok:
             flash(data.get("error", "Authentication failed."), "error")
             return redirect(url_for("index"))
@@ -183,7 +200,7 @@ def auth_action():
         session["user"] = data["user"]
         return redirect(url_for("index"))
     except Exception as exc:
-        flash(f"Cannot reach Node backend: {exc}", "error")
+        flash(f"Cannot reach Node backend ({target_url}): {exc}", "error")
         return redirect(url_for("index"))
 
 
