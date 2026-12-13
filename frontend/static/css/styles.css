@@ -56,6 +56,137 @@ body {
   border-color: #bfdbfe;
 }
 
+/* Home Hero & Centered Compact Form */
+.hero-intro-card {
+  max-width: 680px;
+  margin: 28px auto 18px;
+  padding: 26px 22px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  box-shadow: 0 8px 24px rgba(30, 58, 138, 0.08);
+  text-align: center;
+}
+
+.hero-intro-card.is-compact-top {
+  margin-top: 8px;
+  padding: 18px 20px;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.hero-title {
+  margin: 0 0 10px;
+  font-size: 24px;
+  line-height: 1.3;
+  color: #1e3a8a;
+}
+
+.hero-description {
+  margin: 0 auto 18px;
+  max-width: 58ch;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #374151;
+}
+
+.hero-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.get-started-btn {
+  padding: 10px 24px;
+  font-size: 15px;
+}
+
+.auth-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 150px);
+  padding: 8px 0 16px;
+}
+
+.auth-stage[hidden] {
+  display: none;
+}
+
+.auth-card--compact {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto 12px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+.auth-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-card-header h2 {
+  margin: 0;
+  font-size: 17px;
+  color: #1f2937;
+}
+
+.auth-subtitle {
+  margin: 6px 0 12px;
+  font-size: 13px;
+  color: #4b5563;
+  line-height: 1.45;
+}
+
+.auth-form-compact .form-group {
+  margin-bottom: 9px;
+}
+
+.auth-form-compact label {
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+
+.auth-form-compact .input,
+.auth-form-compact .select {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.btn-link-subtle {
+  background: transparent;
+  border: none;
+  color: #4b5563;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.btn-link-subtle:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.btn-full-compact {
+  width: 100%;
+  padding: 9px 14px;
+  margin-top: 4px;
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

@@ -1,48 +1,118 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="card">
-  <h2>{{ 'Kena kapa Theha Ak\'haonte' if lang == 'st' else 'Sign In or Create SDRIMS Account' }}</h2>
-  <p>{{ 'Khetha karolo ea hau \'me u kenye lebitso le nomoro ea moithuti kapa mosebeletsi.' if lang == 'st' else 'Select your role and enter your full name and student or staff number.' }}</p>
+<section class="hero-intro-card" id="welcomeHero">
+  <span class="hero-badge">
+    {{ 'St Agnes SDRIMS • Sesotho & Senyesemane' if lang == 'st' else 'St Agnes SDRIMS • School Resource Hub' }}
+  </span>
 
-  <form method="post" action="{{ url_for('auth_action') }}">
-    <div class="form-group">
-      <label>{{ 'Mokhoa' if lang == 'st' else 'Action' }}</label>
-      <select name="mode" class="select">
-        <option value="login">{{ 'Kena (Login)' if lang == 'st' else 'Login' }}</option>
-        <option value="register">{{ 'Theha Ak\'haonte' if lang == 'st' else 'Create Account' }}</option>
-      </select>
+  <h1 class="hero-title">
+    {{ 'Tsamaiso ea Libuka le Lisebelisoa tsa Sekolo sa St Agnes' if lang == 'st' else 'St Agnes Digital Resource & Inventory Management' }}
+  </h1>
+
+  <p class="hero-description">
+    {% if lang == 'st' %}
+      Sistimi ena e thusa baithuti le matichere ba Sekolo sa St Agnes ho alima le ho bala libuka tsa thuto (PDF/EPUB) ka mokhoa o bobebe, ho latella lisebelisoa tsa sekolo le likhiti tse alimiloeng, le ho sebetsa ka Sesotho kapa Senyesemane esita le ha marang-rang a fokola.
+    {% else %}
+      St Agnes SDRIMS helps learners and teachers borrow and read curriculum books (PDF/EPUB), track school resources and active loans clearly, and switch seamlessly between English and Sesotho—built to stay responsive even on low-bandwidth connections.
+    {% endif %}
+  </p>
+
+  <div class="hero-actions">
+    <button type="button" id="getStartedBtn" class="btn get-started-btn" aria-expanded="false" aria-controls="authStage">
+      {{ 'Qala Hona Joale' if lang == 'st' else 'Get Started' }}
+    </button>
+  </div>
+</section>
+
+<div class="auth-stage" id="authStage" hidden>
+  <div class="card auth-card--compact" id="authCard">
+    <div class="auth-card-header">
+      <h2>{{ 'Kena kapa Theha Ak\'haonte' if lang == 'st' else 'Sign In or Create SDRIMS Account' }}</h2>
+      <button type="button" id="closeAuthBtn" class="btn-link-subtle" aria-label="Hide form">
+        {{ 'Koala' if lang == 'st' else 'Hide' }}
+      </button>
     </div>
 
-    <div class="form-group">
-      <label>{{ 'Karolo' if lang == 'st' else 'Role' }}</label>
-      <select name="role" class="select">
-        <option value="STUDENT">{{ 'Moithuti (Student)' if lang == 'st' else 'Student' }}</option>
-        <option value="STAFF">{{ 'Molaoli / Tichere' if lang == 'st' else 'Librarian / Teacher' }}</option>
-      </select>
-    </div>
+    <p class="auth-subtitle">
+      {{ 'Khetha karolo ea hau \'me u kenye lebitso le nomoro ea moithuti kapa mosebeletsi.' if lang == 'st' else 'Select your role and enter your full name and student or staff number.' }}
+    </p>
 
-    <div class="form-group">
-      <label>{{ 'Lebitso le Felletseng' if lang == 'st' else 'Full Name' }}</label>
-      <input type="text" name="fullName" class="input" placeholder="Thabo Mokoena or Ms. Lerato Phiri" required />
-    </div>
+    <form method="post" action="{{ url_for('auth_action') }}" class="auth-form-compact">
+      <div class="form-group">
+        <label>{{ 'Mokhoa' if lang == 'st' else 'Action' }}</label>
+        <select name="mode" class="select">
+          <option value="login">{{ 'Kena (Login)' if lang == 'st' else 'Login' }}</option>
+          <option value="register">{{ 'Theha Ak\'haonte' if lang == 'st' else 'Create Account' }}</option>
+        </select>
+      </div>
 
-    <div class="form-group">
-      <label>{{ 'Nomoro ea Moithuti kapa Mosebeletsi' if lang == 'st' else 'Student or Staff Number' }}</label>
-      <input type="text" name="userNumber" class="input" placeholder="STU-2026-001 or STF-101" required />
-    </div>
+      <div class="form-group">
+        <label>{{ 'Karolo' if lang == 'st' else 'Role' }}</label>
+        <select name="role" class="select">
+          <option value="STUDENT">{{ 'Moithuti (Student)' if lang == 'st' else 'Student' }}</option>
+          <option value="STAFF">{{ 'Molaoli / Tichere' if lang == 'st' else 'Librarian / Teacher' }}</option>
+        </select>
+      </div>
 
-    <div class="form-group">
-      <label>{{ 'Staff PIN (haeba u le Staff, mohl. 1234)' if lang == 'st' else 'Staff PIN (required for Staff, e.g. 1234)' }}</label>
-      <input type="password" name="staffPin" class="input" placeholder="1234" />
-    </div>
+      <div class="form-group">
+        <label>{{ 'Lebitso le Felletseng' if lang == 'st' else 'Full Name' }}</label>
+        <input type="text" name="fullName" class="input" placeholder="Thabo Mokoena or Ms. Lerato Phiri" required />
+      </div>
 
-    <button type="submit" class="btn">{{ 'Tsoela Pele' if lang == 'st' else 'Continue' }}</button>
-  </form>
+      <div class="form-group">
+        <label>{{ 'Nomoro ea Moithuti kapa Mosebeletsi' if lang == 'st' else 'Student or Staff Number' }}</label>
+        <input type="text" name="userNumber" class="input" placeholder="STU-2026-001 or STF-101" required />
+      </div>
+
+      <div class="form-group">
+        <label>{{ 'Staff PIN (haeba u le Staff, mohl. 1234)' if lang == 'st' else 'Staff PIN (required for Staff, e.g. 1234)' }}</label>
+        <input type="password" name="staffPin" class="input" placeholder="1234" />
+      </div>
+
+      <button type="submit" class="btn btn-full-compact">{{ 'Tsoela Pele' if lang == 'st' else 'Continue' }}</button>
+    </form>
+  </div>
 </div>
 
-<div class="card hub-card">
+<div class="card hub-card auth-card--compact" id="testAccountsCard" hidden>
   <strong>{{ 'Li-ak\'haonte tsa Teko tse Teng Database:' if lang == 'st' else 'Seeded Database Test Accounts:' }}</strong>
-  <p>Student: Thabo Mokoena | STU-2026-001</p>
-  <p>Staff: Ms. Lerato Phiri | STF-101 | PIN: 1234</p>
 </div>
+
+<script>
+  (function () {
+    const getStartedBtn = document.getElementById("getStartedBtn");
+    const closeAuthBtn = document.getElementById("closeAuthBtn");
+    const authStage = document.getElementById("authStage");
+    const testAccountsCard = document.getElementById("testAccountsCard");
+    const welcomeHero = document.getElementById("welcomeHero");
+    const firstInput = authStage ? authStage.querySelector('input[name="fullName"]') : null;
+
+    function openAuthForm() {
+      if (!authStage) return;
+      authStage.hidden = false;
+      if (testAccountsCard) testAccountsCard.hidden = false;
+      if (welcomeHero) welcomeHero.classList.add("is-compact-top");
+      if (getStartedBtn) getStartedBtn.setAttribute("aria-expanded", "true");
+      authStage.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (firstInput) {
+        setTimeout(() => firstInput.focus(), 200);
+      }
+    }
+
+    function closeAuthForm() {
+      if (!authStage) return;
+      authStage.hidden = true;
+      if (testAccountsCard) testAccountsCard.hidden = true;
+      if (welcomeHero) welcomeHero.classList.remove("is-compact-top");
+      if (getStartedBtn) getStartedBtn.setAttribute("aria-expanded", "false");
+    }
+
+    if (getStartedBtn) getStartedBtn.addEventListener("click", openAuthForm);
+    if (closeAuthBtn) closeAuthBtn.addEventListener("click", closeAuthForm);
+
+    if (document.querySelector(".flash")) {
+      openAuthForm();
+    }
+  })();
+</script>
 {% endblock %}
